@@ -1,0 +1,24 @@
++-------------------------------------------------+---------+----------+----------+
+| Table                                           | Op      | Msg_type | Msg_text |
++-------------------------------------------------+---------+----------+----------+
+| student_enrolment_db.app_user                   | analyze | status   | OK       |
+| student_enrolment_db.student                    | analyze | status   | OK       |
+| student_enrolment_db.student_qualification      | analyze | status   | OK       |
+| student_enrolment_db.application                | analyze | status   | OK       |
+| student_enrolment_db.application_status_history | analyze | status   | OK       |
+| student_enrolment_db.institution                | analyze | status   | OK       |
+| student_enrolment_db.post                       | analyze | status   | OK       |
+| student_enrolment_db.post_like                  | analyze | status   | OK       |
+| student_enrolment_db.notification               | analyze | status   | OK       |
++-------------------------------------------------+---------+----------+----------+
++-----------------------------------------------+-----------+---------+-----------------+
+| step                                          | row_count | seconds | rows_per_second |
++-----------------------------------------------+-----------+---------+-----------------+
+| app_user                                      |     50000 |    0.54 |           92020 |
+| student (role and age trigger)                |     50000 |    1.42 |           35144 |
+| student_qualification (range trigger)         |    150000 |    2.65 |           56643 |
+| application (+ history trigger)               |    150000 |    6.45 |           23240 |
+| application status updates (3 triggers)       |     83333 |    5.20 |           16029 |
+| institution (directory)                       |     10000 |    0.56 |           17957 |
+| post_like (+ validation and counter triggers) |     99570 |    4.41 |           22555 |
++-----------------------------------------------+-----------+---------+-----------------+

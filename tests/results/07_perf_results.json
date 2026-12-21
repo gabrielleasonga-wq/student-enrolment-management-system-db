@@ -1,0 +1,332 @@
+{
+ "rows": {
+  "application": 150040,
+  "student": 50030,
+  "app_user": 50044,
+  "notification": 83446,
+  "post_like": 99589,
+  "institution": 10042,
+  "application_status_history": 233441
+ },
+ "E": {
+  "E1": {
+   "name": "Applications by status and 2-hour window",
+   "without_ms": 25.978,
+   "with_ms": 0.102,
+   "speedup": 254.68627450980395,
+   "without_rows": 46,
+   "with_rows": 46,
+   "without_runs": [
+    25.978,
+    26.153,
+    26.029,
+    25.681,
+    25.716
+   ],
+   "with_runs": [
+    0.159,
+    0.148,
+    0.102,
+    0.08,
+    0.075
+   ]
+  },
+  "E2": {
+   "name": "Student by exact name",
+   "without_ms": 7.39,
+   "with_ms": 0.111,
+   "speedup": 66.57657657657657,
+   "without_rows": 3,
+   "with_rows": 3,
+   "without_runs": [
+    7.39,
+    7.26,
+    7.283,
+    7.909,
+    13.773
+   ],
+   "with_runs": [
+    1.403,
+    0.127,
+    0.068,
+    0.072,
+    0.111
+   ]
+  },
+  "E3": {
+   "name": "Institution search 'Kumasi' (LIKE '%..%' vs FULLTEXT)",
+   "without_ms": 3.47,
+   "with_ms": 0.146,
+   "speedup": 23.767123287671236,
+   "without_rows": 333,
+   "with_rows": 333,
+   "without_runs": [
+    3.472,
+    3.465,
+    3.47,
+    3.519,
+    3.428
+   ],
+   "with_runs": [
+    0.169,
+    0.146,
+    0.128,
+    0.16,
+    0.141
+   ]
+  },
+  "E4": {
+   "name": "Login by unique e-mail",
+   "without_ms": 6.328,
+   "with_ms": 0.041,
+   "speedup": 154.34146341463415,
+   "without_rows": 1,
+   "with_rows": 1,
+   "without_runs": [
+    6.351,
+    6.348,
+    6.285,
+    6.255,
+    6.328
+   ],
+   "with_runs": [
+    0.069,
+    0.043,
+    0.041,
+    0.035,
+    0.033
+   ]
+  },
+  "E6": {
+   "name": "Top-10 liked posts (COUNT over post_like vs stored counter)",
+   "without_ms": 8.94,
+   "with_ms": 0.129,
+   "speedup": 69.30232558139534,
+   "without_rows": 10,
+   "with_rows": 10,
+   "without_runs": [
+    8.933,
+    8.94,
+    8.94,
+    8.845,
+    9.017
+   ],
+   "with_runs": [
+    0.162,
+    0.129,
+    0.176,
+    0.126,
+    0.112
+   ]
+  },
+  "E8": {
+   "name": "Unread notifications of one user",
+   "without_ms": 10.626,
+   "with_ms": 0.055,
+   "speedup": 193.2,
+   "without_rows": 1,
+   "with_rows": 1,
+   "without_runs": [
+    11.092,
+    10.741,
+    10.503,
+    10.626,
+    10.609
+   ],
+   "with_runs": [
+    0.096,
+    0.066,
+    0.055,
+    0.05,
+    0.046
+   ]
+  }
+ },
+ "E5": {
+  "all indexes ignored": {
+   "median_ms": 147.321,
+   "runs": [
+    145.869,
+    145.173,
+    147.831,
+    147.321,
+    156.843
+   ]
+  },
+  "optimizer's choice": {
+   "median_ms": 26.431,
+   "runs": [
+    26.65,
+    26.486,
+    26.343,
+    26.431,
+    26.393
+   ]
+  },
+  "covering index forced": {
+   "median_ms": 41.293,
+   "runs": [
+    41.406,
+    41.293,
+    41.149,
+    41.318,
+    41.261
+   ]
+  }
+ },
+ "E7": {
+  "function per row": {
+   "median_ms": 997.08,
+   "rows": 4399,
+   "runs": [
+    991.602,
+    993.668,
+    997.446,
+    999.03,
+    997.08
+   ]
+  },
+  "set-based NOT EXISTS": {
+   "median_ms": 161.723,
+   "rows": 4399,
+   "runs": [
+    162.654,
+    167.95,
+    161.257,
+    161.723,
+    161.623
+   ]
+  },
+  "relational division (GROUP BY/HAVING)": {
+   "median_ms": 77.689,
+   "rows": 4399,
+   "runs": [
+    77.784,
+    77.44,
+    77.595,
+    77.689,
+    79.103
+   ]
+  }
+ },
+ "T9": {
+  "v_institution_dashboard": {
+   "median_ms": 258.621,
+   "runs": [
+    257.839,
+    253.429,
+    258.621,
+    259.71,
+    259.125
+   ]
+  },
+  "v_coin_leaderboard (top 10)": {
+   "median_ms": 57.51,
+   "runs": [
+    57.969,
+    57.792,
+    57.51,
+    57.193,
+    57.232
+   ]
+  },
+  "sp_student_eligible_programmes": {
+   "median_ms": 2.448,
+   "runs": [
+    2.704,
+    2.375,
+    2.575,
+    2.448,
+    2.432
+   ]
+  },
+  "sp_institution_applications": {
+   "median_ms": 82.573,
+   "runs": [
+    82.573,
+    81.67,
+    84.718
+   ]
+  },
+  "sp_programme_match": {
+   "median_ms": 1058.54,
+   "runs": [
+    1058.458,
+    1058.54,
+    1064.378
+   ]
+  },
+  "sp_enrolment_statistics": {
+   "median_ms": 342.72,
+   "runs": [
+    342.864,
+    344.346,
+    341.647,
+    341.422,
+    342.72
+   ]
+  }
+ },
+ "selftest_large": {
+  "ms": 830.063,
+  "passed_failed_total": "79\t0\t79"
+ },
+ "storage": [
+  [
+   "application",
+   "149548",
+   "11.52",
+   "16.48",
+   "1.43"
+  ],
+  [
+   "application_status_history",
+   "232686",
+   "16.55",
+   "7.52",
+   "0.45"
+  ],
+  [
+   "notification",
+   "82872",
+   "11.52",
+   "3.52",
+   "0.31"
+  ],
+  [
+   "student_qualification",
+   "150396",
+   "5.52",
+   "7.03",
+   "1.27"
+  ],
+  [
+   "app_user",
+   "49712",
+   "6.52",
+   "5.03",
+   "0.77"
+  ],
+  [
+   "student",
+   "49945",
+   "3.52",
+   "7.06",
+   "2.01"
+  ],
+  [
+   "post_like",
+   "99774",
+   "3.52",
+   "2.52",
+   "0.72"
+  ],
+  [
+   "institution",
+   "9929",
+   "1.52",
+   "2.66",
+   "1.75"
+  ]
+ ]
+}
