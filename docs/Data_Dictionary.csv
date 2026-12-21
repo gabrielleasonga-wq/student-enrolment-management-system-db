@@ -1,0 +1,244 @@
+table,position,column,type,not_null,default,extra,primary_key,foreign_key,description
+role,1,role_id,tinyint unsigned,Y,,auto_increment,Y,,Role identifier.
+role,2,role_name,varchar(20),Y,,,,,Role name.
+role,3,description,varchar(150),Y,,,,,Free-text description.
+country,1,country_id,smallint unsigned,Y,,auto_increment,Y,,Country identifier.
+country,2,iso_code,char(2),Y,,,,,Two-letter ISO 3166 code (unique).
+country,3,country_name,varchar(80),Y,,,,,Country name (unique).
+country,4,region,varchar(40),Y,,,,,World region.
+education_level,1,level_id,tinyint unsigned,Y,,auto_increment,Y,,Education level identifier.
+education_level,2,level_name,varchar(40),Y,,,,,Education level name.
+education_level,3,rank_order,tinyint unsigned,Y,,,,,Numeric order used to compare levels.
+field_of_study,1,field_id,smallint unsigned,Y,,auto_increment,Y,,Field of study identifier.
+field_of_study,2,field_name,varchar(80),Y,,,,,Field of study name.
+qualification_type,1,qual_type_id,smallint unsigned,Y,,auto_increment,Y,,Qualification type identifier.
+qualification_type,2,qual_name,varchar(80),Y,,,,,Qualification name.
+qualification_type,3,max_score,"decimal(6,2)",Y,,,,,Highest possible score.
+qualification_type,4,description,varchar(200),,,,,,What the qualification measures.
+document_type,1,doc_type_id,tinyint unsigned,Y,,auto_increment,Y,,Document type identifier.
+document_type,2,type_name,varchar(50),Y,,,,,Document type name.
+academic_session,1,session_id,smallint unsigned,Y,,auto_increment,Y,,Academic session identifier.
+academic_session,2,session_label,varchar(9),Y,,,,,Session label such as 2027/2028.
+academic_session,3,start_date,date,Y,,,,,First day of the session.
+academic_session,4,end_date,date,Y,,,,,Last day of the session.
+academic_session,5,is_current,tinyint(1),Y,0,,,,1 if this is the current session (only one allowed).
+app_user,1,user_id,int unsigned,Y,,auto_increment,Y,,Account identifier (primary key).
+app_user,2,email,varchar(120),Y,,,,,E-mail address used to log in (unique).
+app_user,3,password_hash,char(64),Y,,,,,SHA-256 hex digest of the password (demo; production should use bcrypt/Argon2).
+app_user,4,role_id,tinyint unsigned,Y,,,,role.role_id,Role identifier.
+app_user,5,status,"enum('pending','active','suspended','deleted')",Y,pending,,,,"Account state (new accounts start pending until the e-mail is verified). Values: pending, active, suspended, deleted."
+app_user,6,email_verified,tinyint(1),Y,0,,,,1 once the e-mail address is confirmed.
+app_user,7,failed_login_count,tinyint unsigned,Y,0,,,,Consecutive failed logins (reset on success).
+app_user,8,locked_until,datetime,,,,,,Account locked until this time after 5 failures.
+app_user,9,created_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Row creation timestamp.
+app_user,10,last_login_at,datetime,,,,,,Time of the last successful login.
+email_verification,1,verification_id,int unsigned,Y,,auto_increment,Y,,Verification token identifier.
+email_verification,2,user_id,int unsigned,Y,,,,app_user.user_id,Account the token belongs to.
+email_verification,3,token_hash,char(64),Y,,,,,SHA-256 hash of the e-mailed token (the token itself is never stored).
+email_verification,4,created_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Row creation timestamp.
+email_verification,5,expires_at,datetime,Y,,,,,Token expiry time.
+email_verification,6,used_at,datetime,,,,,,Time the token was used (NULL = unused).
+login_log,1,log_id,bigint unsigned,Y,,auto_increment,Y,,Log row identifier.
+login_log,2,user_id,int unsigned,,,,,app_user.user_id,Matching account (NULL if the e-mail is unknown).
+login_log,3,email,varchar(120),Y,,,,,E-mail typed at login (kept even if unknown).
+login_log,4,success,tinyint(1),Y,,,,,1 if the login succeeded.
+login_log,5,failure_reason,varchar(30),,,,,,"Why the login failed (invalid, locked, unverified, ...)."
+login_log,6,ip_address,varchar(45),,,,,,Client IP address.
+login_log,7,logged_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Time of the log entry.
+guest_profile,1,guest_id,int unsigned,Y,,,Y,app_user.user_id,Guest account identifier (equals app_user.user_id).
+guest_profile,2,display_name,varchar(60),Y,,,,,Public display name of the guest.
+guest_profile,3,interest_country_id,smallint unsigned,,,,,country.country_id,Country the guest is interested in.
+guest_profile,4,created_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Row creation timestamp.
+student,1,student_id,int unsigned,Y,,,Y,app_user.user_id,Student identifier (equals the student account user_id).
+student,2,first_name,varchar(60),Y,,,,,Given name.
+student,3,last_name,varchar(60),Y,,,,,Family name.
+student,4,date_of_birth,date,Y,,,,,Date of birth (a trigger enforces a minimum age).
+student,5,gender,"enum('female','male','other','undisclosed')",Y,undisclosed,,,,"Gender (may be undisclosed). Values: female, male, other, undisclosed."
+student,6,phone,varchar(25),,,,,,Phone number.
+student,7,country_id,smallint unsigned,Y,,,,country.country_id,Country identifier.
+student,8,education_level_id,tinyint unsigned,Y,,,,education_level.level_id,Highest education level reached.
+student,9,field_id,smallint unsigned,,,,,field_of_study.field_id,Field of study identifier.
+student,10,coin_balance,int,Y,0,,,,"Reward-coin balance, maintained by trigger from coin_transaction."
+student,11,created_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Row creation timestamp.
+student_qualification,1,qualification_id,int unsigned,Y,,auto_increment,Y,,Qualification row identifier.
+student_qualification,2,student_id,int unsigned,Y,,,,student.student_id,Student identifier (equals the student account user_id).
+student_qualification,3,qual_type_id,smallint unsigned,Y,,,,qualification_type.qual_type_id,Qualification type identifier.
+student_qualification,4,score,"decimal(6,2)",Y,,,,,Score achieved (>= 0; the maximum for the qualification type is enforced by trigger).
+student_qualification,5,year_obtained,year,Y,,,,,Year the qualification was obtained.
+student_qualification,6,verified,tinyint(1),Y,0,,,,1 if verified by the institution/admin.
+student_target_country,1,student_id,int unsigned,Y,,,Y,student.student_id,Student identifier (equals the student account user_id).
+student_target_country,2,country_id,smallint unsigned,Y,,,Y,country.country_id,Country identifier.
+student_document,1,document_id,int unsigned,Y,,auto_increment,Y,,Document identifier.
+student_document,2,student_id,int unsigned,Y,,,,student.student_id,Student identifier (equals the student account user_id).
+student_document,3,doc_type_id,tinyint unsigned,Y,,,,document_type.doc_type_id,Document type identifier.
+student_document,4,file_name,varchar(150),Y,,,,,Original file name.
+student_document,5,file_path,varchar(255),Y,,,,,Storage path of the file.
+student_document,6,mime_type,varchar(50),Y,,,,,MIME type of the file.
+student_document,7,file_size_kb,int unsigned,Y,,,,,File size in kilobytes.
+student_document,8,sharing,"enum('private','institutions','public')",Y,private,,,,"Who may see the document. Values: private, institutions, public."
+student_document,9,uploaded_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Upload time.
+institution,1,institution_id,int unsigned,Y,,auto_increment,Y,,Institution identifier.
+institution,2,user_id,int unsigned,,,,,app_user.user_id,Institution account (NULL for directory-only listings).
+institution,3,institution_name,varchar(200),Y,,,,,Official institution name.
+institution,4,country_id,smallint unsigned,Y,,,,country.country_id,Country identifier.
+institution,5,city,varchar(80),,,,,,City of the institution.
+institution,6,website_url,varchar(200),,,,,,Institution website.
+institution,7,email_domain,varchar(100),,,,,,Official e-mail domain used to verify the institution.
+institution,8,institution_type,"enum('public','private','other')",Y,public,,,,"Ownership type of the institution. Values: public, private, other."
+institution,9,description,text,,,,,,Free-text description.
+institution,10,approval_status,"enum('listed','pending','approved','rejected')",Y,listed,,,,"Approval workflow state (listed = directory entry without an account). Values: listed, pending, approved, rejected."
+institution,11,approved_by,int unsigned,,,,,app_user.user_id,Admin account that decided the approval.
+institution,12,approved_at,datetime,,,,,,Time of the approval decision.
+institution,13,created_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Row creation timestamp.
+faculty,1,faculty_id,int unsigned,Y,,auto_increment,Y,,Faculty identifier.
+faculty,2,institution_id,int unsigned,Y,,,,institution.institution_id,Institution identifier.
+faculty,3,faculty_name,varchar(120),Y,,,,,Faculty name.
+department,1,department_id,int unsigned,Y,,auto_increment,Y,,Department identifier.
+department,2,faculty_id,int unsigned,Y,,,,faculty.faculty_id,Faculty identifier.
+department,3,department_name,varchar(120),Y,,,,,Department name.
+programme,1,programme_id,int unsigned,Y,,auto_increment,Y,,Programme identifier.
+programme,2,institution_id,int unsigned,Y,,,,institution.institution_id,Institution identifier.
+programme,3,department_id,int unsigned,,,,,department.department_id,Department identifier.
+programme,4,programme_name,varchar(150),Y,,,,,Programme name.
+programme,5,level_id,tinyint unsigned,Y,,,,education_level.level_id,Education level identifier.
+programme,6,field_id,smallint unsigned,Y,,,,field_of_study.field_id,Field of study identifier.
+programme,7,duration_years,"decimal(3,1)",Y,,,,,Length of the programme in years.
+programme,8,tuition_fee,"decimal(10,2)",Y,,,,,Annual tuition fee.
+programme,9,currency,char(3),Y,USD,,,,Currency of tuition_fee.
+programme,10,intake_month,tinyint unsigned,Y,,,,,Month the programme starts (1-12).
+programme,11,seats,smallint unsigned,Y,,,,,Places available (cannot go below enrolled students).
+programme,12,application_deadline,date,Y,,,,,Last day to apply.
+programme,13,is_open,tinyint(1),Y,1,,,,1 if applications are open.
+programme,14,description,text,,,,,,Programme description.
+programme_requirement,1,programme_id,int unsigned,Y,,,Y,programme.programme_id,Programme identifier.
+programme_requirement,2,qual_type_id,smallint unsigned,Y,,,Y,qualification_type.qual_type_id,Qualification type identifier.
+programme_requirement,3,min_score,"decimal(6,2)",Y,,,,,Minimum score required in that qualification.
+course,1,course_id,int unsigned,Y,,auto_increment,Y,,Course identifier.
+course,2,programme_id,int unsigned,Y,,,,programme.programme_id,Programme identifier.
+course,3,course_code,varchar(12),Y,,,,,Course code (unique per programme).
+course,4,course_title,varchar(150),Y,,,,,Course title.
+course,5,credits,tinyint unsigned,Y,,,,,Credit value of the course.
+course,6,study_year,tinyint unsigned,Y,,,,,Year of study the course belongs to.
+course,7,semester,tinyint unsigned,Y,,,,,Semester of the year (1-3).
+course,8,capacity,smallint unsigned,Y,120,,,,Maximum registrations for the course.
+application,1,application_id,int unsigned,Y,,auto_increment,Y,,Application identifier.
+application,2,student_id,int unsigned,Y,,,,student.student_id,Student identifier (equals the student account user_id).
+application,3,programme_id,int unsigned,Y,,,,programme.programme_id,Programme identifier.
+application,4,status,"enum('draft','submitted','under_review','offered','rejected','accepted','declined','enrolled','withdrawn')",Y,draft,,,,"Application life cycle; the allowed transitions (draft→submitted→under_review→offered→accepted→enrolled, with rejected, declined and withdrawn as exits) are enforced by trigger. Values: draft, submitted, under_review, offered, rejected, accepted, declined, enrolled, withdrawn."
+application,5,statement,text,,,,,,Personal statement written by the applicant.
+application,6,submitted_at,datetime,,,,,,Time the application/attempt was submitted.
+application,7,decided_at,datetime,,,,,,Time a decision was recorded.
+application,8,decision_note,varchar(255),,,,,,Free-text reason for the decision.
+application,9,created_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Row creation timestamp.
+application,10,updated_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED on update CURRENT_TIMESTAMP,,,Last update timestamp.
+application_document,1,application_id,int unsigned,Y,,,Y,application.application_id,Application identifier.
+application_document,2,document_id,int unsigned,Y,,,Y,student_document.document_id,Document identifier.
+application_document,3,attached_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Time the document was attached.
+application_status_history,1,history_id,bigint unsigned,Y,,auto_increment,Y,,History row identifier.
+application_status_history,2,application_id,int unsigned,Y,,,,application.application_id,Application identifier.
+application_status_history,3,old_status,varchar(20),,,,,,Status before the change.
+application_status_history,4,new_status,varchar(20),Y,,,,,Status after the change.
+application_status_history,5,changed_by,varchar(100),Y,,,,,Database user or procedure that made the change.
+application_status_history,6,changed_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Time of the change.
+enrolment,1,enrolment_id,int unsigned,Y,,auto_increment,Y,,Enrolment identifier.
+enrolment,2,application_id,int unsigned,Y,,,,application.application_id,Application identifier.
+enrolment,3,session_id,smallint unsigned,Y,,,,academic_session.session_id,Session of enrolment.
+enrolment,4,matric_number,varchar(20),Y,,,,,Matriculation number issued at enrolment (unique).
+enrolment,5,enrolled_on,date,Y,,,,,Enrolment date.
+course_registration,1,registration_id,int unsigned,Y,,auto_increment,Y,,Registration identifier.
+course_registration,2,enrolment_id,int unsigned,Y,,,,enrolment.enrolment_id,Enrolment identifier.
+course_registration,3,course_id,int unsigned,Y,,,,course.course_id,Course identifier.
+course_registration,4,session_id,smallint unsigned,Y,,,,academic_session.session_id,Session of the course registration.
+course_registration,5,status,"enum('registered','dropped','completed')",Y,registered,,,,"Registration state. Values: registered, dropped, completed."
+course_registration,6,registered_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Time of registration.
+fee_invoice,1,invoice_id,int unsigned,Y,,auto_increment,Y,,Invoice identifier.
+fee_invoice,2,application_id,int unsigned,Y,,,,application.application_id,Application identifier.
+fee_invoice,3,invoice_type,"enum('application_fee','tuition_deposit','tuition','accommodation')",Y,,,,,"Kind of fee invoiced. Values: application_fee, tuition_deposit, tuition, accommodation."
+fee_invoice,4,amount,"decimal(10,2)",Y,,,,,Invoice amount (> 0).
+fee_invoice,5,currency,char(3),Y,,,,,Invoice currency.
+fee_invoice,6,issued_on,date,Y,curdate(),DEFAULT_GENERATED,,,Invoice issue date.
+fee_invoice,7,due_date,date,Y,,,,,Payment due date.
+fee_invoice,8,status,"enum('issued','part_paid','paid','overdue','cancelled')",Y,issued,,,,"Invoice state, updated by the payment trigger. Values: issued, part_paid, paid, overdue, cancelled."
+payment,1,payment_id,int unsigned,Y,,auto_increment,Y,,Payment identifier.
+payment,2,invoice_id,int unsigned,Y,,,,fee_invoice.invoice_id,Invoice identifier.
+payment,3,amount,"decimal(10,2)",Y,,,,,"Amount paid (> 0, cannot exceed the open balance)."
+payment,4,method,"enum('card','bank_transfer','mobile_money','cash')",Y,,,,,"Payment method. Values: card, bank_transfer, mobile_money, cash."
+payment,5,reference,varchar(40),Y,,,,,External payment reference (unique).
+payment,6,paid_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Time of payment.
+scholarship,1,scholarship_id,int unsigned,Y,,auto_increment,Y,,Scholarship identifier.
+scholarship,2,institution_id,int unsigned,Y,,,,institution.institution_id,Institution identifier.
+scholarship,3,scholarship_name,varchar(120),Y,,,,,Scholarship name.
+scholarship,4,amount,"decimal(10,2)",Y,,,,,Scholarship value.
+scholarship,5,currency,char(3),Y,,,,,Currency of the amount.
+scholarship,6,seats,smallint unsigned,Y,,,,,Number of awards available.
+scholarship,7,qual_type_id,smallint unsigned,,,,,qualification_type.qual_type_id,Qualification the minimum score refers to.
+scholarship,8,min_score,"decimal(6,2)",,,,,,Minimum qualification score.
+scholarship,9,application_deadline,date,Y,,,,,Last day to apply.
+scholarship,10,is_open,tinyint(1),Y,1,,,,1 if open for applications.
+scholarship_application,1,sa_id,int unsigned,Y,,auto_increment,Y,,Scholarship application identifier.
+scholarship_application,2,scholarship_id,int unsigned,Y,,,,scholarship.scholarship_id,Scholarship identifier.
+scholarship_application,3,application_id,int unsigned,Y,,,,application.application_id,Application identifier.
+scholarship_application,4,status,"enum('applied','awarded','declined','revoked')",Y,applied,,,,"Scholarship application state. Values: applied, awarded, declined, revoked."
+scholarship_application,5,requested_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Time the scholarship was requested.
+scholarship_application,6,decided_at,datetime,,,,,,Time of the decision.
+exam,1,exam_id,int unsigned,Y,,auto_increment,Y,,Exam identifier.
+exam,2,institution_id,int unsigned,Y,,,,institution.institution_id,Institution identifier.
+exam,3,title,varchar(150),Y,,,,,Exam title.
+exam,4,subject,varchar(80),Y,,,,,Exam subject.
+exam,5,duration_minutes,smallint unsigned,Y,,,,,Allowed exam time in minutes.
+exam,6,opens_at,datetime,Y,,,,,Exam opens.
+exam,7,closes_at,datetime,Y,,,,,Exam closes.
+exam,8,pass_mark,"decimal(5,2)",Y,50.00,,,,Minimum score to pass.
+exam,9,created_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Row creation timestamp.
+exam_question,1,question_id,int unsigned,Y,,auto_increment,Y,,Exam question identifier.
+exam_question,2,exam_id,int unsigned,Y,,,,exam.exam_id,Exam identifier.
+exam_question,3,question_text,varchar(500),Y,,,,,Question wording.
+exam_question,4,option_a,varchar(255),Y,,,,,Answer option A.
+exam_question,5,option_b,varchar(255),Y,,,,,Answer option B.
+exam_question,6,option_c,varchar(255),Y,,,,,Answer option C.
+exam_question,7,option_d,varchar(255),Y,,,,,Answer option D.
+exam_question,8,correct_option,"enum('A','B','C','D')",Y,,,,,"The correct option. Values: A, B, C, D."
+exam_question,9,marks,tinyint unsigned,Y,1,,,,Marks awarded for a correct answer.
+exam_assignment,1,exam_id,int unsigned,Y,,,Y,exam.exam_id,Exam identifier.
+exam_assignment,2,student_id,int unsigned,Y,,,Y,student.student_id,Student identifier (equals the student account user_id).
+exam_assignment,3,assigned_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Time the student was assigned.
+exam_attempt,1,attempt_id,int unsigned,Y,,auto_increment,Y,,Exam attempt identifier.
+exam_attempt,2,exam_id,int unsigned,Y,,,,exam_assignment.exam_id,Exam identifier.
+exam_attempt,3,student_id,int unsigned,Y,,,,exam_assignment.student_id,Student identifier (equals the student account user_id).
+exam_attempt,4,started_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Time the attempt started.
+exam_attempt,5,submitted_at,datetime,,,,,,Time the attempt was submitted.
+exam_attempt,6,status,"enum('in_progress','graded','expired')",Y,in_progress,,,,"Attempt state. Values: in_progress, graded, expired."
+exam_attempt,7,score,"decimal(5,2)",,,,,,Total marks achieved.
+attempt_answer,1,attempt_id,int unsigned,Y,,,Y,exam_attempt.attempt_id,Exam attempt identifier.
+attempt_answer,2,question_id,int unsigned,Y,,,Y,exam_question.question_id,Exam question identifier.
+attempt_answer,3,chosen_option,"enum('A','B','C','D')",Y,,,,,"Option chosen by the student. Values: A, B, C, D."
+attempt_answer,4,answered_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Time the answer was saved.
+post,1,post_id,int unsigned,Y,,auto_increment,Y,,Post identifier.
+post,2,institution_id,int unsigned,Y,,,,institution.institution_id,Institution identifier.
+post,3,title,varchar(150),Y,,,,,Post headline.
+post,4,body,text,Y,,,,,Post text.
+post,5,audience,"enum('public','institutions','private')",Y,public,,,,"Who may see the post. Values: public, institutions, private."
+post,6,like_count,int unsigned,Y,0,,,,Number of likes (kept by triggers).
+post,7,created_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Row creation timestamp.
+post_like,1,post_id,int unsigned,Y,,,Y,post.post_id,Post identifier.
+post_like,2,user_id,int unsigned,Y,,,Y,app_user.user_id,User who liked the post.
+post_like,3,liked_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Time of the like.
+coin_transaction,1,tx_id,bigint unsigned,Y,,auto_increment,Y,,Ledger row identifier.
+coin_transaction,2,student_id,int unsigned,Y,,,,student.student_id,Student identifier (equals the student account user_id).
+coin_transaction,3,amount,int,Y,,,,,"Signed coins: positive earned, negative spent (balance may not drop below 0)."
+coin_transaction,4,reason,varchar(60),Y,,,,,Why the coins were granted or spent.
+coin_transaction,5,created_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Row creation timestamp.
+notification,1,notification_id,bigint unsigned,Y,,auto_increment,Y,,Notification identifier.
+notification,2,user_id,int unsigned,Y,,,,app_user.user_id,Recipient account.
+notification,3,category,"enum('application','payment','exam','scholarship','system')",Y,,,,,"Notification category. Values: application, payment, exam, scholarship, system."
+notification,4,title,varchar(120),Y,,,,,Notification headline.
+notification,5,message,varchar(500),Y,,,,,Notification text.
+notification,6,is_read,tinyint(1),Y,0,,,,1 once the user has read it.
+notification,7,created_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Row creation timestamp.
+audit_log,1,log_id,bigint unsigned,Y,,auto_increment,Y,,Audit row identifier.
+audit_log,2,table_name,varchar(40),Y,,,,,Name of the audited table.
+audit_log,3,record_id,varchar(40),Y,,,,,Primary key of the audited row.
+audit_log,4,action_type,varchar(20),Y,,,,,Kind of audited action.
+audit_log,5,db_user,varchar(100),Y,,,,,MySQL user that performed the action.
+audit_log,6,details,json,,,,,,JSON document with old/new values.
+audit_log,7,logged_at,datetime,Y,CURRENT_TIMESTAMP,DEFAULT_GENERATED,,,Time of the log entry.
